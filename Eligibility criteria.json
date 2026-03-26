@@ -1,0 +1,226 @@
+{
+  "name": "Eligibility criteria",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "ELIGIBILITY CRITERIA FOR SCHLORSHIP",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "First name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Last name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Percentage",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Phone Number",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email ID",
+              "fieldType": "email"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -384,
+        -80
+      ],
+      "id": "8017109a-5f7d-4713-b9ac-fbf93681d68e",
+      "name": "On form submission",
+      "webhookId": "00e0bdbf-8de2-4c59-ac56-d475abc1e46b"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "57b77744-c1e8-4125-9bbf-02e47622326f",
+              "name": "Full Name",
+              "value": "={{ $json[\"First name\"] }} {{ $json[\"Last name\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "3d2ece81-ee53-42ac-ab5d-3659bf69021d",
+              "name": "Percentage",
+              "value": "={{ $json.Percentage }} %",
+              "type": "string"
+            },
+            {
+              "id": "57fbf84c-7dcc-49c1-adf5-cbfb2b7a5298",
+              "name": "Phone Number",
+              "value": "=+91 {{ $json[\"Phone Number\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "9759d73a-247a-4134-bb44-5f9dfea78dd8",
+              "name": "Email ID",
+              "value": "={{ $json[\"Email ID\"] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -160,
+        -80
+      ],
+      "id": "92373988-f4f8-45ab-a5bb-3be7af3057ec",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "06819723-e409-4de5-941f-11cb9146d89a",
+              "leftValue": "={{ $('On form submission').item.json.Percentage }}",
+              "rightValue": 90,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        64,
+        -80
+      ],
+      "id": "0255a558-91c3-45d1-ae58-0fc82af04f29",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json[\"Email ID\"] }}",
+        "subject": "=Congratulations you are eligible",
+        "message": "=Hello,{{ $('Edit Fields').item.json[\"Full Name\"] }} as your percentage is {{ $('Edit Fields').item.json.Percentage }} you are eligible",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        288,
+        -176
+      ],
+      "id": "9fd901ab-e472-4956-88ea-d82f2737ca7e",
+      "name": "Send a message",
+      "webhookId": "b845a5b9-6a03-41cf-b160-d88168f7b84d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Rc9FSbRtf4YyoVQO",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json[\"Email ID\"] }}",
+        "subject": "=you are not eligible",
+        "message": "=Hello,{{ $('Edit Fields').item.json[\"Full Name\"] }} as your percentage is {{ $('Edit Fields').item.json.Percentage }} you are not eligible",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        288,
+        16
+      ],
+      "id": "4b0526a4-babd-4cb1-850e-5d35dd8a88cc",
+      "name": "Send a message1",
+      "webhookId": "b845a5b9-6a03-41cf-b160-d88168f7b84d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Rc9FSbRtf4YyoVQO",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9efa939f-cfaa-4929-86d7-36538c4bbd67",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "dfe671e779aeedddad76387d152f7addc1fea874dd040cc7c4c03b2df42ebe77"
+  },
+  "id": "6Uyem8rJoiKOpoQ1",
+  "tags": []
+}
